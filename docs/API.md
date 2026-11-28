@@ -4,7 +4,7 @@
 - **API Version:** `v1`
 - **Base URL (Local):** `http://localhost:8080`
 - **Content-Type:** `application/json; charset=UTF-8`
-- **Scale Constraints:** `2–20` elevators, `3–200` floors
+- **Scale Constraints:** `2–20` elevators, `0–200` floors
 
 ---
 

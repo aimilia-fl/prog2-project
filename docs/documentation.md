@@ -171,13 +171,13 @@ POST http://localhost:<θύρα-ασανσέρ>/api/v1/elevator/dispatch
 ### Μεταγλώττιση
 
 ```powershell
-mvn clean compile
+.\mvnw.cmd clean compile
 ```
 
 ### Δημιουργία πακέτου
 
 ```powershell
-mvn clean package
+.\mvnw.cmd clean package
 ```
 
 Το Maven output δημιουργείται στο `target/`.
@@ -199,7 +199,7 @@ Central App is running on Port: 8080
 ### Tests
 
 ```powershell
-mvn test
+.\mvnw.cmd test
 ```
 
 Τα tests καλύπτουν:
@@ -213,7 +213,7 @@ mvn test
 ### Checkstyle
 
 ```powershell
-mvn checkstyle:check
+.\mvnw.cmd checkstyle:check
 ```
 
 ### SpotBugs και PMD
@@ -222,9 +222,9 @@ mvn checkstyle:check
 να εκτελέσετε και τους δύο μαζί ή ξεχωριστά:
 
 ```powershell
-mvn verify
-mvn spotbugs:check
-mvn pmd:check
+.\mvnw.cmd verify
+.\mvnw.cmd spotbugs:check
+.\mvnw.cmd pmd:check
 ```
 
 Οι αναφορές δημιουργούνται στα `target/spotbugs.html` και `target/pmd.xml`.

@@ -1,5 +1,23 @@
 # Next Lifts - Smart Elevator System
 
+## Maven Wrapper
+
+Use the project Maven Wrapper instead of relying on a system Maven installation.
+
+On Windows:
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
+On Linux/macOS:
+
+```bash
+./mvnw clean verify
+```
+
+The wrapper uses Maven 3.9.11 and downloads it automatically on first use.
+
 **Team Name:** Javengers
 
 **Team Members:**

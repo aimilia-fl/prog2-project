@@ -19,3 +19,5 @@ target/
 out/
 output/
 *.puml
+
+.mvn/wrapper/dists/

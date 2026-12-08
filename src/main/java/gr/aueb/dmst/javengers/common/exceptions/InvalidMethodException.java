@@ -8,7 +8,7 @@ Status Code: 405
 */
 
 public class InvalidMethodException extends Exception {
-    public InvalidMethodException(String message){
-        super(message);
-    }
+  public InvalidMethodException(String message) {
+    super(message);
+  }
 }

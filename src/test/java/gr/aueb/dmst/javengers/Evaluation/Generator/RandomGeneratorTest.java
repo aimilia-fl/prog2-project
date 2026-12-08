@@ -1,4 +1,4 @@
-package gr.aueb.dmst.javengers.Evaluation;
+package gr.aueb.dmst.javengers.Evaluation.Generator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,7 +8,6 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
-import gr.aueb.dmst.javengers.Evaluation.Generator.RandomGenerator;
 import gr.aueb.dmst.javengers.Evaluation.Handlers.EvaluationClient;
 import gr.aueb.dmst.javengers.common.dto.PassengerRequest;
 

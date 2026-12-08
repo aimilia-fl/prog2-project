@@ -38,17 +38,12 @@ public class RandomGenerator {
            return;
         }
         
-        do{
-        int sourceFloor = random.nextInt(totalFloors);
-        } while (sourceFloor >= 0 ); 
-        
-        
-        do { 
-            int destinationFloor = random.nextInt(totalFloors);
-            while (destinationFloor == sourceFloor) {
+
+        this.sourceFloor = random.nextInt(totalFloors);
+        this.destinationFloor = random.nextInt(totalFloors);
+        while (destinationFloor == sourceFloor) {
             destinationFloor = random.nextInt(totalFloors);
-            }
-        } while (destinationFloor >= 0);
+        }
         
 
         PassengerRequest passengerRequest = new PassengerRequest(sourceFloor, destinationFloor);

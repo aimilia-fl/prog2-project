@@ -1,15 +1,5 @@
 package gr.aueb.dmst.javengers.central;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sun.net.httpserver.HttpServer;
-import gr.aueb.dmst.javengers.central.dispatch.DispatchAlgorithm;
-import gr.aueb.dmst.javengers.central.dispatch.DispatchStrategy;
-import gr.aueb.dmst.javengers.central.handlers.RequestHandler;
-import gr.aueb.dmst.javengers.central.handlers.StatusHandler;
-import gr.aueb.dmst.javengers.common.dto.ElevatorStatus;
-import gr.aueb.dmst.javengers.common.dto.PassengerRequest;
-import gr.aueb.dmst.javengers.elevator.model.ElevatorConfig;
-import gr.aueb.dmst.javengers.elevator.model.OperatingState;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -21,6 +11,18 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpServer;
+
+import gr.aueb.dmst.javengers.central.dispatch.DispatchAlgorithm;
+import gr.aueb.dmst.javengers.central.dispatch.DispatchStrategy;
+import gr.aueb.dmst.javengers.central.handlers.RequestHandler;
+import gr.aueb.dmst.javengers.central.handlers.StatusHandler;
+import gr.aueb.dmst.javengers.common.dto.ElevatorStatus;
+import gr.aueb.dmst.javengers.common.dto.PassengerRequest;
+import gr.aueb.dmst.javengers.elevator.model.ElevatorConfig;
+import gr.aueb.dmst.javengers.elevator.model.OperatingState;
 
 /**
  * Central coordinator service that receives passenger requests and dispatches them to the most
@@ -69,8 +71,8 @@ public class CentralApp {
     Map<String, ElevatorStatus> fleetStatuses = new HashMap<>();
 
     for (Map.Entry<String, String> entry : elevatorEndpoints.entrySet()) {
-      ElevatorStatus status =
-          handler.getElevatorStatus(entry.getValue() + "/api/v1/elevator/status");
+          String statusUrl = entry.getValue() + "/api/v1/elevators/" + entry.getKey() + "/status";
+          ElevatorStatus status = handler.getElevatorStatus(statusUrl);
       if (status != null && status.getOperatingState() == OperatingState.NORMAL) {
         fleetStatuses.put(entry.getKey(), status);
       }
@@ -83,7 +85,7 @@ public class CentralApp {
 
     String id = bestElevatorId.get();
 
-    boolean elevatorSent = sendToElevator(elevatorEndpoints.get(id), passengerRequest);
+    boolean elevatorSent = sendToElevator(elevatorEndpoints.get(id), id, passengerRequest);
     return elevatorSent ? bestElevatorId : Optional.empty();
   }
 
@@ -94,14 +96,14 @@ public class CentralApp {
    * @param passengerRequest the passenger request payload to dispatch
    * @return {@code true} if the elevator accepted the dispatch (HTTP 200), {@code false} otherwise
    */
-  private boolean sendToElevator(String baseUrl, PassengerRequest passengerRequest) {
+  private boolean sendToElevator(String baseUrl,String elevatorId, PassengerRequest passengerRequest) {
 
     try {
       String json = objectMapper.writeValueAsString(passengerRequest);
 
       HttpRequest request =
           HttpRequest.newBuilder()
-              .uri(URI.create(baseUrl + "/api/v1/elevator/dispatch"))
+              .uri(URI.create(baseUrl + "/api/v1/elevators/" + elevatorId + "/stops"))
               .header("Content-Type", "application/json")
               .POST(HttpRequest.BodyPublishers.ofString(json))
               .build();

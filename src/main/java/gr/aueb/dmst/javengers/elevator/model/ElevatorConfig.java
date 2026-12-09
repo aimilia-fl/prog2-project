@@ -1,10 +1,10 @@
 package gr.aueb.dmst.javengers.elevator.model;
 
 public class ElevatorConfig {
-  private int minFloor;
-  private int maxFloor;
-  private double speed;
-  private double maxWeight;
+  private final int minFloor;
+  private final int maxFloor;
+  private final double speed;
+  private final double maxWeight;
 
   public ElevatorConfig(int minFloor, int maxFloor, double speed, double maxWeight) {
     if (minFloor > maxFloor) {

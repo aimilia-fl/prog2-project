@@ -47,8 +47,8 @@ public class RandomGenerator {
         
 
         PassengerRequest passengerRequest = new PassengerRequest(sourceFloor, destinationFloor);
-        evaluationClient.sendPassengerRequestAsync(passengerRequest);
         remainingRequests--;
+        evaluationClient.sendPassengerRequestAsync(passengerRequest);
     }
 
     public void stop() {

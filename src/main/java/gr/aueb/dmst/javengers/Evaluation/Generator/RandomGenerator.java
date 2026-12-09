@@ -1,66 +1,61 @@
 package gr.aueb.dmst.javengers.Evaluation.Generator;
 
-import java.util.Random;
-
 import gr.aueb.dmst.javengers.Evaluation.Handlers.EvaluationClient;
 import gr.aueb.dmst.javengers.common.dto.PassengerRequest;
+import java.util.Random;
 
 public class RandomGenerator {
-    
-    private final EvaluationClient evaluationClient;
-    private final int totalFloors;
-    private final Random random;
-    private volatile boolean running;
-    private int remainingRequests;
-    int sourceFloor;
-    int destinationFloor;
 
-    public RandomGenerator(EvaluationClient evaluationClient, int totalFloors) {
-        this.evaluationClient = evaluationClient;
-        this.totalFloors = totalFloors + 1 ;
-        this.random = new Random();
-        this.running = false;
-        this.remainingRequests = 0;
-    }
-    
-    public void start(int totalRequests){
-        remainingRequests = totalRequests;
-        running = true;
-        generateRequests();
-    }
+  private final EvaluationClient evaluationClient;
+  private final int totalFloors;
+  private final Random random;
+  private volatile boolean running;
+  private int remainingRequests;
+  int sourceFloor;
+  int destinationFloor;
 
-    public void generateRequests() {
+  public RandomGenerator(EvaluationClient evaluationClient, int totalFloors) {
+    this.evaluationClient = evaluationClient;
+    this.totalFloors = totalFloors + 1;
+    this.random = new Random();
+    this.running = false;
+    this.remainingRequests = 0;
+  }
 
-        if (running == false || remainingRequests <= 0) {
-           
-            running = false;
-            remainingRequests = 0;
-           return;
-        }
-        
+  public void start(int totalRequests) {
+    remainingRequests = totalRequests;
+    running = true;
+    generateRequests();
+  }
 
-        this.sourceFloor = random.nextInt(totalFloors);
-        this.destinationFloor = random.nextInt(totalFloors);
-        while (destinationFloor == sourceFloor) {
-            destinationFloor = random.nextInt(totalFloors);
-        }
-        
+  public void generateRequests() {
 
-        PassengerRequest passengerRequest = new PassengerRequest(sourceFloor, destinationFloor);
-        remainingRequests--;
-        evaluationClient.sendPassengerRequestAsync(passengerRequest);
+    if (running == false || remainingRequests <= 0) {
+
+      running = false;
+      remainingRequests = 0;
+      return;
     }
 
-    public void stop() {
-        running = false;
-        remainingRequests = 0;
+    this.sourceFloor = random.nextInt(totalFloors);
+    this.destinationFloor = random.nextInt(totalFloors);
+    while (destinationFloor == sourceFloor) {
+      destinationFloor = random.nextInt(totalFloors);
     }
 
-    public void RequestSentSuccessfully() {
-        if (running == true && remainingRequests > 0) {
-            generateRequests();
-        }
-    }
+    PassengerRequest passengerRequest = new PassengerRequest(sourceFloor, destinationFloor);
+    remainingRequests--;
+    evaluationClient.sendPassengerRequestAsync(passengerRequest);
+  }
 
+  public void stop() {
+    running = false;
+    remainingRequests = 0;
+  }
+
+  public void RequestSentSuccessfully() {
+    if (running == true && remainingRequests > 0) {
+      generateRequests();
+    }
+  }
 }
-

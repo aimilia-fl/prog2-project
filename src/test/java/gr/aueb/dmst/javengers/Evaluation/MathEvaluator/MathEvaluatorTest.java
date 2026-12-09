@@ -1,13 +1,10 @@
 package gr.aueb.dmst.javengers.Evaluation.MathEvaluator;
 
+import gr.aueb.dmst.javengers.common.dto.MetricsResponse;
 import java.util.Arrays;
 import java.util.Collections;
-
 import org.junit.Assert;
 import org.junit.Test;
-
-import gr.aueb.dmst.javengers.common.dto.MetricsResponse;
-
 
 public class MathEvaluatorTest {
 

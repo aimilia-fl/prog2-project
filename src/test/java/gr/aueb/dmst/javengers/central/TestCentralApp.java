@@ -1,19 +1,16 @@
 package gr.aueb.dmst.javengers.central;
 
+import com.sun.net.httpserver.HttpServer;
+import gr.aueb.dmst.javengers.common.dto.PassengerRequest;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
-
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-
-import com.sun.net.httpserver.HttpServer;
-
-import gr.aueb.dmst.javengers.common.dto.PassengerRequest;
 
 public class TestCentralApp {
 

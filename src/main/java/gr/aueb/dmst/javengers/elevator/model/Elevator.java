@@ -3,13 +3,14 @@ package gr.aueb.dmst.javengers.elevator.model;
 import gr.aueb.dmst.javengers.common.exceptions.InvalidStopException;
 
 public class Elevator {
-  private String elevatorId;
+  private final String elevatorId;
   private int currentFloor;
   private DoorState doorState;
-  private StopQueue stopQueue;
+  private final StopQueue stopQueue;
   private OperatingState operatingState;
-  private ElevatorConfig config;
+  private final ElevatorConfig config;
   private Direction direction;
+  private double currentWeight;
 
   public Elevator(String elevatorId, int currentFloor, ElevatorConfig config) {
     if (elevatorId == null || elevatorId.isBlank()) {
@@ -32,6 +33,7 @@ public class Elevator {
     this.doorState = DoorState.CLOSED;
     this.operatingState = OperatingState.NORMAL;
     this.stopQueue = new StopQueue();
+    this.currentWeight = 0.0;
   }
 
   public String getElevatorId() {
@@ -73,5 +75,9 @@ public class Elevator {
     }
 
     stopQueue.addStop(stop);
+  }
+
+  public double getCurrentWeight() {
+    return currentWeight;
   }
 }

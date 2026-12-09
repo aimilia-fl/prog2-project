@@ -1,7 +1,7 @@
 # Next Lifts — Τεκμηρίωση
 
 **Ομάδα:** Javengers   
-**Τεχνολογίες:** Java 21, Maven, JDK HTTP Server, Jackson 2.15.2, JUnit 4
+**Τεχνολογίες:** Java 21, Maven, JDK HTTP Server, Jackson 2.15.2, JUnit 4, Checkstyle, SpotBugs, PMD
 
 
 ## 1. Αρχιτεκτονική
@@ -215,5 +215,18 @@ mvn test
 ```powershell
 mvn checkstyle:check
 ```
+
+### SpotBugs και PMD
+
+Οι έλεγχοι SpotBugs και PMD εκτελούνται αυτόματα κατά το Maven `verify`. Μπορείτε
+να εκτελέσετε και τους δύο μαζί ή ξεχωριστά:
+
+```powershell
+mvn verify
+mvn spotbugs:check
+mvn pmd:check
+```
+
+Οι αναφορές δημιουργούνται στα `target/spotbugs.html` και `target/pmd.xml`.
 
 Το PlantUML διάγραμμα της συνολικής δομής βρίσκεται στο [`output/src.puml`](../output/src.puml).

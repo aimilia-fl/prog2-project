@@ -14,3 +14,8 @@ target/
 .classpath
 .settings/
 .factorypath
+
+# Παραγόμενα διαγράμματα και εξαγωγές
+out/
+output/
+*.puml

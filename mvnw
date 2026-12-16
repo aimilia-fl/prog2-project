@@ -11,6 +11,10 @@ if [ -x "$MAVEN_CMD" ]; then
   exec "$MAVEN_CMD" "$@"
 fi
 
+if command -v mvn >/dev/null 2>&1; then
+  exec mvn "$@"
+fi
+
 if [ -f "$SCRIPT_DIR/.mvn/wrapper/maven-wrapper.properties" ]; then
   DISTRIBUTION_URL=$(sed -n 's/^distributionUrl=//p' "$SCRIPT_DIR/.mvn/wrapper/maven-wrapper.properties" | head -n 1)
 else

@@ -1,6 +1,7 @@
-package gr.aueb.dmst.javengers.elevator.model; 
+package gr.aueb.dmst.javengers.elevator.model;
+
 public enum Direction {
-    UP,
-    DOWN,
-    IDLE
+  UP,
+  DOWN,
+  IDLE
 }

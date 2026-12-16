@@ -25,7 +25,7 @@ jobs:
           cache: maven   
 
       - name: Checkstyle
-        run: mvn --batch-mode checkstyle:check
+        run: ./mvnw --batch-mode checkstyle:check
 
       - name: Build and test with Maven
-        run: mvn --batch-mode --no-transfer-progress verify
+        run: ./mvnw --batch-mode --no-transfer-progress verify

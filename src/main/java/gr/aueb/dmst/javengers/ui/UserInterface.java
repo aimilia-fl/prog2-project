@@ -13,9 +13,15 @@ import gr.aueb.dmst.javengers.common.dto.PassengerRequest;
 import gr.aueb.dmst.javengers.common.exceptions.BadRequestException;
 import gr.aueb.dmst.javengers.common.exceptions.InvalidMethodException;
 import gr.aueb.dmst.javengers.common.exceptions.MissingSourceFloorException;
+import java.net.http.HttpTimeoutException;
+import java.time.Duration;
 
 public class UserInterface {
 
+  private static final int MIN_FLOOR = 0;
+  private static final int MAX_FLOOR = 200;
+  private static final Duration REQUEST_TIMEOUT =
+    Duration.ofSeconds(5);
   private final int sourceFloor;
   private final String URL = "http://localhost:8080/api/v1/central/requests";
   private final HttpClient client = HttpClient.newHttpClient();
@@ -34,6 +40,7 @@ public class UserInterface {
 
       HttpRequest request = HttpRequest.newBuilder()
           .uri(URI.create(URL))
+          .timeout(REQUEST_TIMEOUT)
           .header("Content-Type", "application/json")
           .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
           .build();
@@ -41,27 +48,34 @@ public class UserInterface {
       HttpResponse<String> response =
           client.send(request, HttpResponse.BodyHandlers.ofString());
 
-      switch (response.statusCode()) {
+      return switch (response.statusCode()) {
         case 200 -> {
           ElevatorResponse elevatorResponse =
               mapper.readValue(response.body(), ElevatorResponse.class);
-          return "Assigned Elevator: " + elevatorResponse.getAssignedElevator()
-              + "\nGo to Elevator No: " + elevatorResponse.getAssignedElevator();
+          yield "Assigned Elevator: "
+                      + elevatorResponse.getAssignedElevator()
+                      + "\nGo to Elevator No: "
+                      + elevatorResponse.getAssignedElevator();
         }
         case 400 -> {
           String serverError = mapper.readTree(response.body())
-              .path("error").asText("Invalid Request");
-          throw new BadRequestException("Please try again. " + serverError);
+              .path("error")
+              .asText("Invalid Request");
+          throw new BadRequestException(
+              "Please try again. " + serverError);
         }
         case 405 -> throw new InvalidMethodException(
             "API Error. Method should be POST");
-        default -> {
-          return "Operation Completed and Exited with Status Code: "
-              + response.statusCode();
-        }
-      }
+        case 409 -> "No elevator is currently available.";
+        case 404 -> "The requested endpoint was not found.";
+        case 500 -> "Internal server error.";
+        default -> "Unexpected server response: "
+                    + response.statusCode();
+      };
     } catch (BadRequestException | InvalidMethodException e) {
       return e.getMessage();
+    } catch (HttpTimeoutException e) {
+      return "Connection Timed Out";
     } catch (Exception e) {
       return "Connection Failed";
     }
@@ -83,7 +97,7 @@ public class UserInterface {
       return;
     }
 
-    if (sourceFloor < 0 || sourceFloor > 200) {
+    if (sourceFloor < MIN_FLOOR || sourceFloor > MAX_FLOOR) {
       System.err.println(
           "Invalid source floor. Please select a floor between 0 and 200.");
       return;
@@ -105,7 +119,8 @@ public class UserInterface {
       try {
         int destinationFloor = Integer.parseInt(input);
 
-        if (destinationFloor < 0 || destinationFloor > 200) {
+        if (destinationFloor < MIN_FLOOR
+            || destinationFloor > MAX_FLOOR) {
           System.out.println(
               "Invalid floor. Please select a floor between 0 and 200.");
           continue;
@@ -119,17 +134,21 @@ public class UserInterface {
 
         String result = terminal.sendRequest(destinationFloor);
 
-        if ("Connection Failed".equals(result)) {
-          System.out.println(
-              "Connection failed. Please check that the central server is running.");
+        if ("Connection Timed Out".equals(result)) {
+            System.out.println(
+                "The server took too long to respond.");
+        } else if ("Connection Failed".equals(result)) {
+            System.out.println(
+                "Connection failed. Please check that "
+                + "the central server is running.");
         } else {
-          System.out.println(result);
-        }
+            System.out.println(result);
+      }
 
       } catch (NumberFormatException e) {
         System.err.println("Invalid Input. Please try again");
       }
     }
+    sc.close();
   }
 }
-

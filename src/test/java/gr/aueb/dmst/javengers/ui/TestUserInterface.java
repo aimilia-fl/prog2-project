@@ -3,8 +3,12 @@ package gr.aueb.dmst.javengers.ui;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.PrintStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import org.junit.After;
@@ -30,14 +34,14 @@ public class TestUserInterface {
   }
 
   @Test
-  public void testSendRequestSuccess() throws Exception {
+  public void testSendValidRequest() {
     UserInterface ui = new UserInterface(1);
-    String result = ui.sendRequest(5);
+    String result = ui.sendRequest(10);
     Assert.assertEquals("Assigned Elevator: Elevator-1\nGo to Elevator No: Elevator-1", result);
   }
 
   @Test
-  public void testSendInvalidRequest() throws Exception {
+  public void testSendInvalidRequest() {
     UserInterface ui = new UserInterface(1);
     String result = ui.sendRequest(-1);
     Assert.assertEquals("Please try again. Invalid Request", result);
@@ -49,6 +53,42 @@ public class TestUserInterface {
     UserInterface ui = new UserInterface(1);
     String result = ui.sendRequest(19);
     Assert.assertEquals("Connection Failed", result);
+  }
+
+  @Test
+  public void testInvalidSourceFloor() throws Exception {
+    PrintStream originalErr = System.err;
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+    try {
+      System.setErr(new PrintStream(output));
+
+      UserInterface.main(new String[] {"250"});
+
+      Assert.assertTrue(output.toString().contains("Invalid source floor"));
+    } finally {
+      System.setErr(originalErr);
+    }
+  }
+
+  @Test
+  public void testNegativeDestinationFloor() throws Exception {
+    InputStream originalIn = System.in;
+    PrintStream originalOut = System.out;
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+    try {
+      String input = "-1\nexit\n";
+      System.setIn(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)));
+      System.setOut(new PrintStream(output));
+
+      UserInterface.main(new String[] {"1"});
+
+      Assert.assertTrue(output.toString().contains("Invalid floor"));
+    } finally {
+      System.setIn(originalIn);
+      System.setOut(originalOut);
+    }
   }
 
   private static class TestHandler implements HttpHandler {

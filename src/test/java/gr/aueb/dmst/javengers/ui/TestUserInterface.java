@@ -78,6 +78,7 @@ public class TestUserInterface {
     ByteArrayOutputStream output = new ByteArrayOutputStream();
 
     try {
+
       String input = "-1\nexit\n";
       System.setIn(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)));
       System.setOut(new PrintStream(output));
@@ -86,6 +87,7 @@ public class TestUserInterface {
 
       Assert.assertTrue(output.toString().contains("Invalid floor"));
     } finally {
+
       System.setIn(originalIn);
       System.setOut(originalOut);
     }

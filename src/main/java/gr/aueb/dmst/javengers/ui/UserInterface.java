@@ -94,45 +94,45 @@ public class UserInterface {
     }
 
     System.out.println("\n============== Elevator Panel ==============");
-    Scanner sc = new Scanner(System.in);
-    UserInterface terminal = new UserInterface(sourceFloor);
+    try (Scanner sc = new Scanner(System.in)) {
+      UserInterface terminal = new UserInterface(sourceFloor);
 
-    while (true) {
-      System.out.println("Please select your destination floor or \"exit\" to quit");
-      String input = sc.nextLine().trim();
+      while (true) {
+        System.out.println("Please select your destination floor or \"exit\" to quit");
+        String input = sc.nextLine().trim();
 
-      if ("exit".equalsIgnoreCase(input)) {
-        break;
-      }
-
-      try {
-        int destinationFloor = Integer.parseInt(input);
-
-        if (destinationFloor < MIN_FLOOR || destinationFloor > MAX_FLOOR) {
-          System.out.println("Invalid floor. Please select a floor between 0 and 200.");
-          continue;
+        if ("exit".equalsIgnoreCase(input)) {
+          break;
         }
 
-        if (destinationFloor == sourceFloor) {
-          System.out.println("You are already on this floor. Please select another floor.");
-          continue;
+        try {
+          int destinationFloor = Integer.parseInt(input);
+
+          if (destinationFloor < MIN_FLOOR || destinationFloor > MAX_FLOOR) {
+            System.out.println("Invalid floor. Please select a floor between 0 and 200.");
+            continue;
+          }
+
+          if (destinationFloor == sourceFloor) {
+            System.out.println("You are already on this floor. Please select another floor.");
+            continue;
+          }
+
+          String result = terminal.sendRequest(destinationFloor);
+
+          if ("Connection Timed Out".equals(result)) {
+            System.out.println("The server took too long to respond.");
+          } else if ("Connection Failed".equals(result)) {
+            System.out.println(
+                "Connection failed. Please check that " + "the central server is running.");
+          } else {
+            System.out.println(result);
+          }
+
+        } catch (NumberFormatException e) {
+          System.err.println("Invalid Input. Please try again");
         }
-
-        String result = terminal.sendRequest(destinationFloor);
-
-        if ("Connection Timed Out".equals(result)) {
-          System.out.println("The server took too long to respond.");
-        } else if ("Connection Failed".equals(result)) {
-          System.out.println(
-              "Connection failed. Please check that " + "the central server is running.");
-        } else {
-          System.out.println(result);
-        }
-
-      } catch (NumberFormatException e) {
-        System.err.println("Invalid Input. Please try again");
       }
     }
-    sc.close();
   }
 }

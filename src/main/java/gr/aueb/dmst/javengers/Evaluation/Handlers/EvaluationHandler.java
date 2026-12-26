@@ -6,24 +6,28 @@ import com.sun.net.httpserver.HttpHandler;
 import gr.aueb.dmst.javengers.Evaluation.Generator.RandomGenerator;
 import gr.aueb.dmst.javengers.Evaluation.MathEvaluator.MathEvaluator;
 import gr.aueb.dmst.javengers.Evaluation.Storage.DataStorage;
+import gr.aueb.dmst.javengers.common.dto.MetricsResponse;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 public class EvaluationHandler implements HttpHandler {
 
   private final ObjectMapper ObjectMapper;
-  private final RandomGenerator RandomGenerator;
   private final MathEvaluator MathEvaluator;
   private final DataStorage DataStorage;
+  private final EvaluationClient EvaluationClient;
 
   public EvaluationHandler(
       ObjectMapper objectMapper,
       RandomGenerator randomGenerator,
       MathEvaluator mathEvaluator,
-      DataStorage dataStorage) {
+      DataStorage dataStorage,
+      EvaluationClient evaluationClient) {
     this.ObjectMapper = objectMapper;
-    this.RandomGenerator = randomGenerator;
     this.MathEvaluator = mathEvaluator;
     this.DataStorage = dataStorage;
+    this.EvaluationClient = evaluationClient;
   }
 
   @Override
@@ -51,17 +55,32 @@ public class EvaluationHandler implements HttpHandler {
 
   // Not completed code
   private void handleStartScenario(HttpExchange exchange) throws IOException {
-    // Logic to start the evaluation scenario
+    EvaluationClient.startPollingElevatorStatus();
+    sendResponse(exchange, 200, "Evaluation scenario started successfully.");
   }
 
   private void handleResetScenario(HttpExchange exchange) throws IOException {
-    // Logic to reset the evaluation scenario
+    EvaluationClient.stopPollingElevatorStatus();
+    sendResponse(exchange, 200, "Evaluation scenario reset successfully.");
   }
 
   private void handleGetMetrics(HttpExchange exchange) throws IOException {
-    // Logic to get evaluation metrics
+    MetricsResponse.Metrics metrics =
+        MathEvaluator.evaluate(
+            DataStorage.getWaitTimesSeconds(),
+            DataStorage.getJourneyTimesSeconds(),
+            DataStorage.getOverloadedRejections());
+    String responseJson = ObjectMapper.writeValueAsString(metrics);
+    sendResponse(exchange, 200, responseJson);
   }
 
   private void sendResponse(HttpExchange exchange, int statusCode, String responseText)
-      throws IOException {}
+      throws IOException {
+    byte[] responseBytes = responseText.getBytes(StandardCharsets.UTF_8);
+    exchange.getResponseHeaders().add("Content-Type", "application/json");
+    exchange.sendResponseHeaders(statusCode, responseBytes.length);
+    try (OutputStream os = exchange.getResponseBody()) {
+      os.write(responseBytes);
+    }
+  }
 }

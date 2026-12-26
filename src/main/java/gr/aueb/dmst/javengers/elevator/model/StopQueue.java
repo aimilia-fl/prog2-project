@@ -28,9 +28,10 @@ public class StopQueue {
   }
 
   public void removeNextStop() {
-    if (queue.size() > 0) {
-      queue.remove(0);
+    if (queue.isEmpty()) {
+      throw new IllegalStateException("You cannot remove a stop from an empty queue");
     }
+    queue.remove(0);
   }
 
   public int getRemainingStops() {

@@ -70,4 +70,83 @@ public class StopQueueTest {
 
     assertThrows(IllegalStateException.class, () -> queue.removeNextStop());
   }
+
+  @Test
+  public void testSortStopWhenUp() {
+    StopQueue queue = new StopQueue();
+
+    Stop stop1 = new Stop(11, StopType.PICK_UP);
+    Stop stop2 = new Stop(3, StopType.DROP_OFF);
+    Stop stop3 = new Stop(8, StopType.PICK_UP);
+    Stop stop4 = new Stop(6, StopType.DROP_OFF);
+
+    queue.addStop(stop1);
+    queue.addStop(stop2);
+    queue.addStop(stop3);
+    queue.addStop(stop4);
+
+    queue.sortStop(5, Direction.UP);
+
+    assertEquals(stop4, queue.getNextStop());
+    queue.removeNextStop();
+
+    assertEquals(stop3, queue.getNextStop());
+    queue.removeNextStop();
+
+    assertEquals(stop1, queue.getNextStop());
+    queue.removeNextStop();
+
+    assertEquals(stop2, queue.getNextStop());
+  }
+
+  @Test
+  public void testSortStopWhenDown() {
+    StopQueue queue = new StopQueue();
+
+    Stop stop1 = new Stop(10, StopType.PICK_UP);
+    Stop stop2 = new Stop(3, StopType.DROP_OFF);
+    Stop stop3 = new Stop(1, StopType.PICK_UP);
+    Stop stop4 = new Stop(6, StopType.DROP_OFF);
+
+    queue.addStop(stop1);
+    queue.addStop(stop2);
+    queue.addStop(stop3);
+    queue.addStop(stop4);
+
+    queue.sortStop(7, Direction.DOWN);
+
+    assertEquals(stop4, queue.getNextStop());
+    queue.removeNextStop();
+
+    assertEquals(stop2, queue.getNextStop());
+    queue.removeNextStop();
+
+    assertEquals(stop3, queue.getNextStop());
+    queue.removeNextStop();
+
+    assertEquals(stop1, queue.getNextStop());
+  }
+
+  @Test
+  public void testSortStopWhenIdle() {
+    StopQueue queue = new StopQueue();
+
+    Stop stop1 = new Stop(15, StopType.PICK_UP);
+    Stop stop2 = new Stop(2, StopType.DROP_OFF);
+    Stop stop3 = new Stop(9, StopType.PICK_UP);
+
+    queue.addStop(stop1);
+    queue.addStop(stop2);
+    queue.addStop(stop3);
+
+    queue.sortStop(4, Direction.IDLE);
+
+    assertEquals(stop1, queue.getNextStop());
+    queue.removeNextStop();
+
+    assertEquals(stop2, queue.getNextStop());
+    queue.removeNextStop();
+
+    assertEquals(stop3, queue.getNextStop());
+  }
 }

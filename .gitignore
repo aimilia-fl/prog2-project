@@ -20,4 +20,6 @@ out/
 output/
 *.puml
 
+*.log
+
 .mvn/wrapper/dists/

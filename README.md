@@ -1,23 +1,5 @@
 # Next Lifts - Smart Elevator System
 
-## Maven Wrapper
-
-Use the project Maven Wrapper instead of relying on a system Maven installation.
-
-On Windows:
-
-```powershell
-.\mvnw.cmd clean verify
-```
-
-On Linux/macOS:
-
-```bash
-./mvnw clean verify
-```
-
-The wrapper uses Maven 3.9.11 and downloads it automatically on first use.
-
 **Team Name:** Javengers
 
 **Team Members:**
@@ -41,28 +23,27 @@ The wrapper uses Maven 3.9.11 and downloads it automatically on first use.
 ## Project Tree
 
 
+
+
 ```
-.
+Elevator_BackEnd
 ├─ .mailmap
-├─ .puml
+├─ .mvn
+│  ├─ jvm.config
+│  └─ wrapper
+│     └─ maven-wrapper.properties
 ├─ config
 │  └─ checkstyle
 │     └─ checkstyle.xml
 ├─ docs
 │  ├─ API.md
 │  └─ documentation.md
-├─ out
-│  └─ output
-│     ├─ central.png
-│     ├─ dtos.png
-│     ├─ elevator.png
-│     ├─ evaluation.png
-│     ├─ exceptions.png
-│     ├─ src
-│     │  └─ src.png
-│     └─ ui.png
+├─ LICENSE
+├─ mvnw
+├─ mvnw.cmd
 ├─ pom.xml
 ├─ README.md
+├─ run.sh
 └─ src
    ├─ main
    │  └─ java
@@ -82,6 +63,7 @@ The wrapper uses Maven 3.9.11 and downloads it automatically on first use.
    │                 ├─ common
    │                 │  ├─ dto
    │                 │  │  ├─ ConfigResponse.java
+   │                 │  │  ├─ DispatchMetrics.java
    │                 │  │  ├─ ElevatorResponse.java
    │                 │  │  ├─ ElevatorStatus.java
    │                 │  │  ├─ MetricsResponse.java
@@ -104,6 +86,7 @@ The wrapper uses Maven 3.9.11 and downloads it automatically on first use.
    │                 │  ├─ model
    │                 │  │  ├─ Direction.java
    │                 │  │  ├─ DoorState.java
+   │                 │  │  ├─ Elevator.java
    │                 │  │  ├─ ElevatorConfig.java
    │                 │  │  ├─ OperatingState.java
    │                 │  │  ├─ Stop.java
@@ -128,17 +111,20 @@ The wrapper uses Maven 3.9.11 and downloads it automatically on first use.
                └─ dmst
                   └─ javengers
                      ├─ central
-                     │  └─ handlers
-                     │     ├─ TestRequestHandler.java
-                     │     └─ TestStatusHandler.java
+                     │  ├─ handlers
+                     │  │  ├─ TestRequestHandler.java
+                     │  │  └─ TestStatusHandler.java
+                     │  └─ TestCentralApp.java
                      ├─ common
                      │  └─ exceptions
                      │     └─ InvalidStopExceptionTest.java
                      ├─ elevator
                      │  ├─ handlers
-                     │  │  └─ StatusHandlerTest.java
+                     │  │  ├─ StatusHandlerTest.java
+                     │  │  └─ StopsHandlerTest.java
                      │  └─ model
                      │     ├─ ElevatorConfigTest.java
+                     │     ├─ ElevatorTest.java
                      │     └─ StopTest.java
                      ├─ Evaluation
                      │  └─ MathEvaluator

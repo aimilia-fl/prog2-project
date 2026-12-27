@@ -17,7 +17,7 @@ import org.junit.Test;
 
 public class StatusHandlerTest {
 
-  private static final String path = "/api/v1/elevators/A/status";
+  private static final String PATH = "/api/v1/elevators/A/status";
   private HttpServer server;
   private final HttpClient client = HttpClient.newHttpClient();
   private int port;
@@ -39,7 +39,7 @@ public class StatusHandlerTest {
 
     server = HttpServer.create(new InetSocketAddress(0), 0);
     port = server.getAddress().getPort();
-    server.createContext(path, new StatusHandler(statusSupplier));
+    server.createContext(PATH, new StatusHandler(statusSupplier));
     server.start();
   }
 
@@ -50,7 +50,7 @@ public class StatusHandlerTest {
 
   private HttpResponse<String> sendRequest(String requestType) throws Exception {
 
-    String url = "http://localhost:" + port + path;
+    String url = "http://localhost:" + port + PATH;
     HttpRequest request =
         HttpRequest.newBuilder()
             .uri(URI.create(url))

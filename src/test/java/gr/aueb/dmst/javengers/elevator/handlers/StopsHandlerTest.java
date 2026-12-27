@@ -21,7 +21,7 @@ import org.junit.Test;
 
 public class StopsHandlerTest {
 
-  private static final String path = "/api/v1/elevators/A/stops";
+  private static final String PATH = "/api/v1/elevators/A/stops";
   private HttpServer server;
   private final HttpClient client = HttpClient.newHttpClient();
   private int port;
@@ -47,7 +47,7 @@ public class StopsHandlerTest {
 
     server = HttpServer.create(new InetSocketAddress(0), 0);
     port = server.getAddress().getPort();
-    server.createContext(path, new StopsHandler("A", stopAdder));
+    server.createContext(PATH, new StopsHandler("A", stopAdder));
     server.start();
   }
 
@@ -58,7 +58,7 @@ public class StopsHandlerTest {
 
   private HttpResponse<String> sendRequest(String requestType, String body) throws Exception {
 
-    String url = "http://localhost:" + port + path;
+    String url = "http://localhost:" + port + PATH;
     HttpRequest request =
         HttpRequest.newBuilder()
             .uri(URI.create(url))
@@ -185,6 +185,7 @@ public class StopsHandlerTest {
     HttpResponse<String> response = sendRequest("POST", body);
 
     Assert.assertEquals(400, response.statusCode());
+    Assert.assertTrue(response.body().contains("Wrong JSON format"));
     Assert.assertEquals(0, receivedStops.size());
   }
 
@@ -213,5 +214,29 @@ public class StopsHandlerTest {
 
     Assert.assertEquals("A", stopResponse.getElevatorId());
     Assert.assertEquals(200, stopResponse.getStatus());
+  }
+
+  /** Checks that the floor 0 (lowest) is accepted */
+  @Test
+  public void testLowestValidFloor() throws Exception {
+
+    String body = "{\"targetFloor\": 0, \"type\":\"PICK_UP\"}";
+
+    HttpResponse<String> response = sendRequest("POST", body);
+
+    Assert.assertEquals(200, response.statusCode());
+    Assert.assertEquals(1, receivedStops.size());
+  }
+
+  /** Checks that the floor 200 (highest) is accepted */
+  @Test
+  public void testHighestValidFloor() throws Exception {
+
+    String body = "{\"targetFloor\": 200, \"type\":\"DROP_OFF\"}";
+
+    HttpResponse<String> response = sendRequest("POST", body);
+
+    Assert.assertEquals(200, response.statusCode());
+    Assert.assertEquals(1, receivedStops.size());
   }
 }

@@ -30,7 +30,7 @@ public class TestCentralApp {
     this.dispatchStatusCode = 200;
 
     server.createContext(
-        "/api/v1/elevator/status",
+        "/api/v1/elevators/A/status",
         exchange -> {
           byte[] bytes = elevatorStatusJson.getBytes(StandardCharsets.UTF_8);
           exchange.getResponseHeaders().set("Content-Type", "application/json");
@@ -41,7 +41,7 @@ public class TestCentralApp {
         });
 
     server.createContext(
-        "/api/v1/elevator/dispatch",
+        "/api/v1/elevators/A/stops",
         exchange -> {
           byte[] bytes = "{}".getBytes(StandardCharsets.UTF_8);
           exchange.sendResponseHeaders(dispatchStatusCode, bytes.length);
@@ -62,8 +62,7 @@ public class TestCentralApp {
   @Test
   public void testAssignElevatorSuccess() {
     PassengerRequest passengerRequest = new PassengerRequest(1, 200);
-    Optional<String> elevator;
-    elevator = app.assignElevator(passengerRequest);
+    Optional<String> elevator = app.assignElevator(passengerRequest);
 
     Assert.assertTrue(elevator.isPresent());
     Assert.assertEquals("A", elevator.get());
@@ -82,7 +81,7 @@ public class TestCentralApp {
   @Test
   public void testAssignElevatorOverWeight() {
     elevatorStatusJson =
-        "{\"elevatorId\":\"A\",\"operatingState\":\"NORMAL\",\"currentFloor\":2,\"direction\":\"IDLE\",\"currentWeight\":500.0,\"nextStops\":[]}";
+        "{\"elevatorId\":\"A\",\"operatingState\":\"NORMAL\",\"currentFloor\":2,\"direction\":\"IDLE\",\"currentWeight\":550.0,\"nextStops\":[]}";
     PassengerRequest passengerRequest = new PassengerRequest(70, 199);
     Optional<String> assigned = app.assignElevator(passengerRequest);
 

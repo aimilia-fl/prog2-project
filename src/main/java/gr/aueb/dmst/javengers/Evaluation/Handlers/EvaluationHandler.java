@@ -7,16 +7,18 @@ import gr.aueb.dmst.javengers.Evaluation.Generator.RandomGenerator;
 import gr.aueb.dmst.javengers.Evaluation.MathEvaluator.MathEvaluator;
 import gr.aueb.dmst.javengers.Evaluation.Storage.DataStorage;
 import gr.aueb.dmst.javengers.common.dto.MetricsResponse;
+import gr.aueb.dmst.javengers.common.dto.ScenarioRequest;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 public class EvaluationHandler implements HttpHandler {
 
-  private final ObjectMapper ObjectMapper;
-  private final MathEvaluator MathEvaluator;
-  private final DataStorage DataStorage;
-  private final EvaluationClient EvaluationClient;
+  private final ObjectMapper objectMapper;
+  private final MathEvaluator mathEvaluator;
+  private final DataStorage dataStorage;
+  private final EvaluationClient evaluationClient;
+  private final RandomGenerator randomGenerator;
 
   public EvaluationHandler(
       ObjectMapper objectMapper,
@@ -24,10 +26,11 @@ public class EvaluationHandler implements HttpHandler {
       MathEvaluator mathEvaluator,
       DataStorage dataStorage,
       EvaluationClient evaluationClient) {
-    this.ObjectMapper = objectMapper;
-    this.MathEvaluator = mathEvaluator;
-    this.DataStorage = dataStorage;
-    this.EvaluationClient = evaluationClient;
+    this.objectMapper = objectMapper;
+    this.randomGenerator = randomGenerator;
+    this.mathEvaluator = mathEvaluator;
+    this.dataStorage = dataStorage;
+    this.evaluationClient = evaluationClient;
   }
 
   @Override
@@ -53,24 +56,43 @@ public class EvaluationHandler implements HttpHandler {
     }
   }
 
-  // Not completed code
   private void handleStartScenario(HttpExchange exchange) throws IOException {
-    EvaluationClient.startPollingElevatorStatus();
+    byte[] requestBodyBytes = exchange.getRequestBody().readAllBytes();
+    if (requestBodyBytes.length == 0) {
+      sendResponse(exchange, 400, "Bad Request: Request body is empty.");
+      return;
+    }
+    ScenarioRequest request = objectMapper.readValue(requestBodyBytes, ScenarioRequest.class);
+    if (request.getTotalFloors() <= 1 || request.getDurationMinutes() <= 0) {
+      sendResponse(exchange, 400, "Bad Request: Invalid totalFloors or durationMinutes.");
+      return;
+    }
+
+    randomGenerator.setTotalFloors(request.getTotalFloors());
+    dataStorage.startScenario(request.getPassengerTrafficScenario());
+    evaluationClient.startPollingElevatorStatus();
+    randomGenerator.start(request.getDurationMinutes());
+
     sendResponse(exchange, 200, "Evaluation scenario started successfully.");
   }
 
   private void handleResetScenario(HttpExchange exchange) throws IOException {
-    EvaluationClient.stopPollingElevatorStatus();
+    randomGenerator.stop();
+    evaluationClient.stopPollingElevatorStatus();
+    dataStorage.reset();
+
     sendResponse(exchange, 200, "Evaluation scenario reset successfully.");
   }
 
   private void handleGetMetrics(HttpExchange exchange) throws IOException {
     MetricsResponse.Metrics metrics =
-        MathEvaluator.evaluate(
-            DataStorage.getWaitTimesSeconds(),
-            DataStorage.getJourneyTimesSeconds(),
-            DataStorage.getOverloadedRejections());
-    String responseJson = ObjectMapper.writeValueAsString(metrics);
+        mathEvaluator.evaluate(
+            dataStorage.getWaitTimesSeconds(),
+            dataStorage.getJourneyTimesSeconds(),
+            dataStorage.getOverloadedRejections());
+    MetricsResponse metricsResponse =
+        new MetricsResponse(dataStorage.getScenarioId(), dataStorage.getStatus(), metrics);
+    String responseJson = objectMapper.writeValueAsString(metricsResponse);
     sendResponse(exchange, 200, responseJson);
   }
 

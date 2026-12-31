@@ -7,33 +7,46 @@ import java.util.Random;
 public class RandomGenerator {
 
   private final EvaluationClient evaluationClient;
-  private final int totalFloors;
+  private int totalFloors;
   private final Random random;
   private volatile boolean running;
-  private int remainingRequests;
+  private long endTimeMs;
   int sourceFloor;
   int destinationFloor;
 
   public RandomGenerator(EvaluationClient evaluationClient, int totalFloors) {
+    if (totalFloors <= 0) {
+      throw new IllegalArgumentException("Total floors must be greater than 0");
+    }
     this.evaluationClient = evaluationClient;
-    this.totalFloors = totalFloors + 1;
+    this.totalFloors = totalFloors;
     this.random = new Random();
     this.running = false;
-    this.remainingRequests = 0;
+    this.endTimeMs = 0L;
   }
 
-  public void start(int totalRequests) {
-    remainingRequests = totalRequests;
+  public void setTotalFloors(int totalFloors) {
+    if (totalFloors <= 0) {
+      throw new IllegalArgumentException("Total floors must be greater than 0");
+    }
+    this.totalFloors = totalFloors;
+  }
+
+  public void start(int durationMs) {
+    if (durationMs <= 0) {
+      throw new IllegalArgumentException("Duration must be greater than 0");
+    }
+    endTimeMs = System.currentTimeMillis() + (durationMs * 60_000L);
     running = true;
     generateRequests();
   }
 
   public void generateRequests() {
 
-    if (running == false || remainingRequests <= 0) {
+    if (running == false || System.currentTimeMillis() >= endTimeMs) {
 
       running = false;
-      remainingRequests = 0;
+      endTimeMs = 0L;
       return;
     }
 
@@ -44,18 +57,19 @@ public class RandomGenerator {
     }
 
     PassengerRequest passengerRequest = new PassengerRequest(sourceFloor, destinationFloor);
-    remainingRequests--;
     evaluationClient.sendPassengerRequestAsync(passengerRequest);
   }
 
   public void stop() {
     running = false;
-    remainingRequests = 0;
+    endTimeMs = 0L;
   }
 
   public void RequestSentSuccessfully() {
-    if (running == true && remainingRequests > 0) {
+    if (running == true && System.currentTimeMillis() < endTimeMs) {
       generateRequests();
+    } else {
+      running = false;
     }
   }
 }

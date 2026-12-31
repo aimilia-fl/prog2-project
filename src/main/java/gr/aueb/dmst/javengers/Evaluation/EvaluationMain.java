@@ -14,8 +14,9 @@ import java.net.http.HttpClient;
 public class EvaluationMain {
   public static void main(String[] args) throws Exception {
 
-    int port = 8080;
+    int port = 9000;
     String centralBaseUrl = "http://localhost:8080";
+    int baseElevatorPort = 8081;
 
     HttpClient httpClient = HttpClient.newHttpClient();
     ObjectMapper objectMapper = new ObjectMapper();
@@ -23,7 +24,7 @@ public class EvaluationMain {
     DataStorage dataStorage = new DataStorage();
     MathEvaluator mathEvaluator = new MathEvaluator();
     EvaluationClient evaluationClient =
-        new EvaluationClient(centralBaseUrl, httpClient, objectMapper);
+        new EvaluationClient(centralBaseUrl, baseElevatorPort, httpClient, objectMapper);
 
     ConfigResponse configResponse = evaluationClient.getCentralConfig();
     int totalFloors = configResponse.getTotalFloors();

@@ -13,12 +13,18 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 public class EvaluationClient {
-  private final String CentralBaseUrl;
+  private final String centralBaseUrl;
+  private final int baseElevatorPort;
   private final HttpClient httpClient;
   private final ObjectMapper objectMapper;
 
-  public EvaluationClient(String centralBaseUrl, HttpClient httpClient, ObjectMapper objectMapper) {
-    this.CentralBaseUrl = centralBaseUrl;
+  public EvaluationClient(
+      String centralBaseUrl,
+      int baseElevatorPort,
+      HttpClient httpClient,
+      ObjectMapper objectMapper) {
+    this.centralBaseUrl = centralBaseUrl;
+    this.baseElevatorPort = baseElevatorPort;
     this.httpClient = httpClient;
     this.objectMapper = objectMapper;
   }
@@ -27,7 +33,7 @@ public class EvaluationClient {
 
     HttpRequest request =
         HttpRequest.newBuilder()
-            .uri(URI.create(CentralBaseUrl + "/api/v1/central/config"))
+            .uri(URI.create(centralBaseUrl + "/api/v1/central/config"))
             .header("Accept", "application/json")
             .GET()
             .build();
@@ -47,7 +53,7 @@ public class EvaluationClient {
 
     HttpRequest request =
         HttpRequest.newBuilder()
-            .uri(URI.create(CentralBaseUrl + "/api/v1/central/request"))
+            .uri(URI.create(centralBaseUrl + "/api/v1/central/requests"))
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(requestBody))
             .build();
@@ -56,6 +62,11 @@ public class EvaluationClient {
 
     if (response.statusCode() == 200) {
       return objectMapper.readValue(response.body(), ElevatorResponse.class);
+    } else if (response.statusCode() == 409 || response.statusCode() == 503) {
+      if (dataStorage != null) {
+        dataStorage.incrementOverloadedRejections();
+      }
+      return null;
     } else {
       throw new RuntimeException("Failed to send passenger request: " + response.statusCode());
     }
@@ -101,7 +112,7 @@ public class EvaluationClient {
   private boolean isPolling = false;
 
   public void startPollingElevatorStatus() {
-    if (isPolling) {
+    if (isPolling || dataStorage == null) {
       return;
     }
     isPolling = true;
@@ -111,14 +122,16 @@ public class EvaluationClient {
               while (isPolling) {
                 for (String elevatorId : dataStorage.getActiveElevatorIds()) {
                   try {
+                    int elevatorPort = baseElevatorPort + (elevatorId.charAt(0) - 'A');
+                    String statusUrl =
+                        "http://localhost:"
+                            + elevatorPort
+                            + "/api/v1/elevators"
+                            + elevatorId
+                            + "/status";
                     HttpRequest request =
                         HttpRequest.newBuilder()
-                            .uri(
-                                URI.create(
-                                    CentralBaseUrl
-                                        + "/api/v1/central/elevator/"
-                                        + elevatorId
-                                        + "/status"))
+                            .uri(URI.create(statusUrl))
                             .header("Accept", "application/json")
                             .GET()
                             .build();
@@ -126,8 +139,7 @@ public class EvaluationClient {
                     HttpResponse<String> response =
                         httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-                    if (response.statusCode()
-                        == 200) { // den einai akoma sigoyros an einai swsto to status code
+                    if (response.statusCode() == 200) {
                       dataStorage.updateElevatorStatus(
                           objectMapper.readValue(response.body(), ElevatorStatus.class));
                     }
@@ -142,6 +154,7 @@ public class EvaluationClient {
                 try {
                   Thread.sleep(300);
                 } catch (InterruptedException e) {
+                  Thread.currentThread().interrupt();
                   break;
                 }
               }

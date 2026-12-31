@@ -4,12 +4,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import gr.aueb.dmst.javengers.central.dispatch.DispatchAlgorithm;
 import gr.aueb.dmst.javengers.central.dispatch.DispatchStrategy;
+import gr.aueb.dmst.javengers.central.handlers.ConfigHandler;
 import gr.aueb.dmst.javengers.central.handlers.RequestHandler;
 import gr.aueb.dmst.javengers.central.handlers.StatusHandler;
+import gr.aueb.dmst.javengers.common.dto.ConfigResponse;
 import gr.aueb.dmst.javengers.common.dto.ElevatorStatus;
 import gr.aueb.dmst.javengers.common.dto.PassengerRequest;
+import gr.aueb.dmst.javengers.common.dto.StopRequest;
 import gr.aueb.dmst.javengers.elevator.model.ElevatorConfig;
 import gr.aueb.dmst.javengers.elevator.model.OperatingState;
+import gr.aueb.dmst.javengers.elevator.model.StopType;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -96,9 +100,18 @@ public class CentralApp {
    */
   private boolean sendToElevator(
       String baseUrl, String elevatorId, PassengerRequest passengerRequest) {
+    boolean pickupSent =
+        sendStop(baseUrl, elevatorId, passengerRequest.getSourceFloor(), StopType.PICK_UP);
+    if (!pickupSent) {
+      return false;
+    }
+    return sendStop(baseUrl, elevatorId, passengerRequest.getDestinationFloor(), StopType.DROP_OFF);
+  }
 
+  private boolean sendStop(String baseUrl, String elevatorId, int targetFloor, StopType type) {
     try {
-      String json = objectMapper.writeValueAsString(passengerRequest);
+      StopRequest stopRequest = new StopRequest(targetFloor, type);
+      String json = objectMapper.writeValueAsString(stopRequest);
 
       HttpRequest request =
           HttpRequest.newBuilder()
@@ -108,9 +121,7 @@ public class CentralApp {
               .build();
 
       HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-
-      return (response.statusCode() == 200);
-
+      return response.statusCode() == 200;
     } catch (Exception e) {
       return false;
     }
@@ -128,6 +139,7 @@ public class CentralApp {
 
     HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
     server.createContext("/api/v1/central/requests", new RequestHandler(app));
+    server.createContext("/api/v1/central/config", new ConfigHandler(app));
     server.setExecutor(null);
     server.start();
     System.out.println("Central App is running on Port: " + server.getAddress().getPort());
@@ -146,5 +158,9 @@ public class CentralApp {
       endpoints.put(id, "http://localhost:" + (ELEVATOR_PORT + i));
     }
     return Collections.unmodifiableMap(endpoints);
+  }
+
+  public ConfigResponse getConfigResponse() {
+    return new ConfigResponse(MAX_FLOOR, ELEVATOR_COUNT);
   }
 }

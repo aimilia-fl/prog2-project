@@ -161,6 +161,6 @@ public class CentralApp {
   }
 
   public ConfigResponse getConfigResponse() {
-    return new ConfigResponse(MAX_FLOOR, ELEVATOR_COUNT);
+    return new ConfigResponse(ELEVATOR_COUNT, MAX_FLOOR);
   }
 }

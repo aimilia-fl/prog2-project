@@ -24,13 +24,15 @@ public class ElevatorServerTest {
   private ElevatorServer server;
   private HttpClient client = HttpClient.newHttpClient();
   private List<Stop> receivedStops;
+  private Supplier<ElevatorStatus> elevatorStatusSupplier;
+  private StopAdder stopAdder;
 
   @Before
   public void setUp() throws IOException {
     receivedStops = new ArrayList<>();
     final ElevatorStatus status = new ElevatorStatus();
 
-    Supplier<ElevatorStatus> elevatorStatusSupplier =
+    elevatorStatusSupplier =
         new Supplier<ElevatorStatus>() {
 
           @Override
@@ -39,7 +41,7 @@ public class ElevatorServerTest {
           }
         };
 
-    StopAdder stopAdder =
+    stopAdder =
         new StopAdder() {
 
           @Override
@@ -72,7 +74,7 @@ public class ElevatorServerTest {
     return client.send(request, HttpResponse.BodyHandlers.ofString());
   }
 
-  /** Checks that the status path of the elevator returns 200 */
+  /** Checks that the status path of the elevator returns 200. */
   @Test
   public void testStatusPath() throws Exception {
 
@@ -81,7 +83,7 @@ public class ElevatorServerTest {
     Assert.assertEquals(200, response.statusCode());
   }
 
-  /** Checks that a valid stop returns 200 */
+  /** Checks that a valid stop returns 200. */
   @Test
   public void testStopsPath() throws Exception {
 
@@ -94,7 +96,7 @@ public class ElevatorServerTest {
     Assert.assertEquals(10, receivedStops.get(0).getTargetFloor());
   }
 
-  /** Checks that an unknown path returns 404 */
+  /** Checks that an unknown path returns 404. */
   @Test
   public void testUnknownPath() throws Exception {
 
@@ -103,12 +105,51 @@ public class ElevatorServerTest {
     Assert.assertEquals(404, response.statusCode());
   }
 
-  /** Checks that a wrong elevator Id returns 404 */
+  /** Checks that a wrong elevator Id returns 404. */
   @Test
   public void testWrongElevatorId() throws Exception {
 
     HttpResponse<String> response = sendRequest("GET", "/api/v1/elevators/Z/status", "");
 
     Assert.assertEquals(404, response.statusCode());
+  }
+
+  /** Checks that null elevator id is rejected. */
+  @Test
+  public void testNullElevatorIdIsRejected() throws Exception {
+
+    try {
+      ElevatorServer server = new ElevatorServer(null, 0, elevatorStatusSupplier, stopAdder);
+
+      Assert.fail("Null value should be rejected");
+    } catch (IllegalArgumentException e) {
+      // Expected.
+    }
+  }
+
+  /** Checks that a null status supplier is rejected. */
+  @Test
+  public void testNullStatusSupplierIsRejected() throws Exception {
+
+    try {
+      ElevatorServer server = new ElevatorServer("A", 0, null, stopAdder);
+
+      Assert.fail("Null value should be rejected");
+    } catch (IllegalArgumentException e) {
+      // Expected.
+    }
+  }
+
+  /** Checks that a null stop adder is rejected. */
+  @Test
+  public void testNullStopAdderIsRejected() throws Exception {
+
+    try {
+      ElevatorServer server = new ElevatorServer("A", 0, elevatorStatusSupplier, null);
+
+      Assert.fail("Null value should be rejected");
+    } catch (IllegalArgumentException e) {
+      // Expected.
+    }
   }
 }

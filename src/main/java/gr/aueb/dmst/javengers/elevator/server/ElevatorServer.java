@@ -9,15 +9,15 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.function.Supplier;
 
-/** Http Server of one elevator */
-public class ElevatorServer {
+/** Http Server of one elevator. */
+public final class ElevatorServer {
 
   private static final String BASE = "/api/v1/elevators/";
   private final HttpServer server;
   private final String elevatorId;
 
   /**
-   * Creates the elevator server and connect the URL with its handler
+   * Creates the elevator server and connect the URL with its handler.
    *
    * @param elevatorId the id of the elevator
    * @param port the server port
@@ -27,6 +27,19 @@ public class ElevatorServer {
   public ElevatorServer(
       String elevatorId, int port, Supplier<ElevatorStatus> status, StopAdder stopAdder)
       throws IOException {
+
+    if (elevatorId == null) {
+      throw new IllegalArgumentException("ElevatorId cannot be null");
+    }
+
+    if (status == null) {
+      throw new IllegalArgumentException("ElevatorStatus cannot be null");
+    }
+
+    if (stopAdder == null) {
+      throw new IllegalArgumentException("StopAdder cannot be null");
+    }
+
     this.elevatorId = elevatorId;
     this.server = HttpServer.create(new InetSocketAddress(port), 0);
 
@@ -35,18 +48,18 @@ public class ElevatorServer {
     server.createContext(path + "/stops", new StopsHandler(elevatorId, stopAdder));
   }
 
-  /** Starts the server */
+  /** Starts the server. */
   public void start() {
     server.start();
     System.out.println("Elevator " + elevatorId + " is running on port " + getPort());
   }
 
-  /** Stops the server */
+  /** Stops the server. */
   public void stop() {
     server.stop(0);
   }
 
-  /** Returns the server's port number */
+  /** Returns the server's port number. */
   public int getPort() {
     return server.getAddress().getPort();
   }
